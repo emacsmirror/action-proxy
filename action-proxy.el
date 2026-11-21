@@ -19,22 +19,22 @@ for the current buffer.
 
 A mode entry should look something like this.
 Action keywords can be anything, and the function should
-be interactive and in the mode.
+be interactive and defined in the mode.
 
 (hs-minor-mode
-     ((:open-all-folds . hs-show-all)
-      (:close-all-folds . hs-hide-all)
-      (:toggle-fold . hs-toggle-hiding)
-      (:open-fold . hs-show-block)
-      (:close-fold . hs-hide-block)
-      (:cycle-fold . hs-cycle)))
+     ((:open-all . hs-show-all)
+      (:close-all . hs-hide-all)
+      (:toggle . hs-toggle-hiding)
+      (:open . hs-show-block)
+      (:close . hs-hide-block)
+      (:cycle . hs-cycle)))
 
 It is not necessary to define actions which have no
 function to be found in a mode.")
 
 (defvar action-proxy-action-keybinds
   '()
-  " A master list of actions to generate a keymap.
+  "A master list of actions to generate a keymap.
 
 This list is here for testing and development only.
 
