@@ -5,75 +5,54 @@
 ;;; Code:
 
 (defvar action-proxy-actions
-  '((treesit-fold-mode
-     ((:open-all-folds . treesit-fold-open-all)
-      (:close-all-folds . treesit-fold-close-all)
-      (:toggle-fold . treesit-fold-toggle)
-      (:open-fold . treesit-fold-open)
-      (:open-fold-recursively . treesit-fold-open-recursively)
-      (:close-fold . treesit-fold-close)))
-    (hs-minor-mode
-     ((:open-all-folds . hs-show-all)
-      (:close-all-folds . hs-hide-all)
-      (:toggle-fold . hs-toggle-hiding)
-      (:open-fold . hs-show-block)
-      (:close-fold . hs-hide-block)
-      (:cycle-fold . hs-cycle)))
-    (ts-fold-mode
-     ((:open-all-fold . ts-fold-open-all)
-      (:close-all-fold . ts-fold-close-all)
-      (:toggle-fold . ts-fold-toggle)
-      (:open-fold . ts-fold-open)
-      (:open-fold-recursively . ts-fold-open-recursively)
-      (:close-fold . ts-fold-close)))
-    (vimish-fold-mode
-     ((:open-all-fold . vimish-fold-unfold-all)
-      (:close-all-fold . vimish-fold-refold-all)
-      (:toggle-fold . vimish-fold-toggle)
-      (:open-fold . vimish-fold-unfold)
-      (:open-fold-recursively . vimish-fold-unfold)
-      (:close-fold . vimish-fold-refold)))
-    (profiler-report-mode
-     ((:toggle-fold . profiler-report-toggle-entry)
-      (:open-fold . profiler-report-expand-entry)
-      (:close-fold . profiler-report-collapse-entry)))
-    (outline-minor-mode
-     ((:open-all-folds . outline-open-all)
-      (:close-all-folds . outline-close-all)
-      (:toggle-fold . outline-toggle-children)
-      (:open-fold . outline-open)
-      (:cycle-fold . outline-cycle)
-      (:open-fold-recursively . outline-show-subtree)
-      (:close-fold . outline-close)))
-    (org-mode
-     ((:open-all-folds . org-fold-show-all)
-      (:close-all-folds . org-hide-sublevels)
-      (:toggle-fold . org-fold-hide-block-toggle)
-      (:open-fold . org-show-entry)
-      (:cycle-fold . org-cycle)
-      (:open-fold-recursively .  org-hide-sublevels)
-      (:close-fold . org-hide-entry))))
+  '()
   "This is the list of actions organized by mode.
+
+This list is here for testing and development only.
+A package using `Action-proxy' should provide their
+own list when calling `action-proxy-build'.
 
 This list will be used when one of the action functions
 is called. The bound action functions simply search this
 list of modes and actions to find the appropriate action
 for the current buffer.
 
+A mode entry should look something like this.
+Action keywords can be anything, and the function should
+be interactive and in the mode.
+
+(hs-minor-mode
+     ((:open-all-folds . hs-show-all)
+      (:close-all-folds . hs-hide-all)
+      (:toggle-fold . hs-toggle-hiding)
+      (:open-fold . hs-show-block)
+      (:close-fold . hs-hide-block)
+      (:cycle-fold . hs-cycle)))
+
 It is not necessary to define actions which have no
 function to be found in a mode.")
 
 (defvar action-proxy-action-keybinds
-  '((:open-all-folds . "O")
-    (:close-all-folds . "C")
-    (:toggle-fold . "t")
-    (:open-fold . "o")
-    (:cycle-fold . "c")
-    (:open-fold-recursively ."r")
-    (:close-fold . "c"))
-  "A master list of actions to generate a keymap.
+  '()
+  " A master list of actions to generate a keymap.
+
+This list is here for testing and development only.
+
+A package using `Action-proxy' should provide their
+own list when calling `action-proxy-build'.
+
 Each entry should be an action keyword followed by
 the keybinding to put in the generated keymap.
+
+Here is an example list.
+
+'((:open-all-folds . \"O\")
+    (:close-all-folds . \"C\")
+    (:toggle-fold . \"t\")
+    (:open-fold . \"o\")
+    (:cycle-fold . \"c\")
+    (:open-fold-recursively . \"r\")
+    (:close-fold . \"c\"))
 
 If an action is missing from this list, the function will
 still be created but will not be a part of the generated
@@ -82,10 +61,13 @@ map.
 The intention is to build a reasonable keymap that
 can then be assigned a prefix for use in the system.")
 
-(defun action-proxy-action-keywords ()
-  "Gives a unique list of all action keywords known."
+(require 'subr-x)
+(require 'map)
+
+(defun action-proxy-action-keywords (actions)
+  "Gives a unique list of all action keywords in ACTIONS."
   (thread-last
-    (map-values action-proxy-actions)
+    (map-values actions)
     (apply 'append)
     (mapcar 'map-keys)
     flatten-list
@@ -135,17 +117,20 @@ can then be assigned a prefix for use in the system.")
     ;; first action wins. Hopefully there is only one.
     (car actions)))
 
-(defun action-proxy-test-find-action (&optional action)
-  "Find an ACTION interactively for testing."
-  (interactive)
-  (let ((action (or action
-                    (intern (completing-read "Action: " (action-proxy-action-keywords))))))
-    (message "Action found: %s" (action-proxy-find-action action action-proxy-actions))))
+;; (defun action-proxy-test-find-action (&optional action)
+;;   "Find an ACTION interactively for testing."
+;;   (interactive)
+;;   (let ((action (or action
+;;                     (intern
+;;                      (completing-read
+;;                       "Action: "
+;;                       (action-proxy-action-keywords action-list))))))
+;;     (message "Action found: %s" (action-proxy-find-action action action-proxy-actions))))
 
-(defun action-proxy-test-matching-modes ()
-  "Test matching modes interactively."
-  (interactive)
-  (message "Matching modes %s" (action-proxy-matching-modes action-proxy-actions)))
+;; (defun action-proxy-test-matching-modes ()
+;;   "Test matching modes interactively."
+;;   (interactive)
+;;   (message "Matching modes %s" (action-proxy-matching-modes action-proxy-actions)))
 
 
 (defun action-proxy-make-keyword-functions (prefix action-list)
@@ -164,19 +149,19 @@ will be called."
 
   (mapc (lambda (action-keyword)
           (action-proxy-make-action-function prefix action-keyword action-list))
-        (action-proxy-action-keywords)))
+        (action-proxy-action-keywords action-list)))
 
 (defun action-proxy-make-function-name (prefix action-keyword)
-  "Format PREFIX and ACTION_KEYWORD into a function name.
+  "Format PREFIX and ACTION-KEYWORD into a function name.
 
 Removes the `:' from the keyword and puts a hyphen between
-them. "
+them."
   (intern
    (format "%s-%s" prefix
            (substring (symbol-name action-keyword) 1))))
 
 (defun action-proxy-make-action-function (prefix action-keyword action-list)
-  "create an action function for the Action-keyword.
+  "Create an action function for the Action-keyword.
 PREFIX is the name to use as the function name prefix.
 This should be the name of your package.
 ACTION-KEYWORD is the keyword to create the function for.
@@ -187,25 +172,26 @@ ACTION-LIST is the variable that your action-list is kept in."
     (defalias function-name
       (lambda ()
         (interactive)
-        (action-proxy-doit action-keyword action-list-name))
+        (action-proxy-doit action-keyword action-list))
       doc-string) ))
 
 (defun action-proxy-doit (action action-list)
   "Call the first ACTION function which matches a mode in the current buffer.
 
-Searches for any action in the ACTIONS-LIST which matches a mode
+Searches for any action in the ACTION-LIST which matches a mode
 in the current buffer's modes. Will call the first function if more than
 one action is found."
 
-  (let ((action (action-proxy-find-action action action-list))
-        (function (cdar action)))
+  (let* ((action (action-proxy-find-action action action-list))
+         (function (cdar action)))
     (when function
       (funcall function))))
 
 (defun action-proxy-make-keymap (prefix action-keybind-list)
   "Generate a keymap from ACTION-KEYBIND-LIST.
 
-Each action keyword has a generated function.
+Each action keyword has a generated function named
+with PREFIX and action keyword.
 This function generates a keymap to those functions."
 
   (thread-last
