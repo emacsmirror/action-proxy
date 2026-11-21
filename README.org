@@ -58,8 +58,8 @@ and use the proper function for the modes in the current buffer.
 *** Names
 
 The functions are given meaningful names using the given prefix and the
-action list's keywords. from the action list above and using a prefix of
-*paravent* the *cycle* function would be named =paravent-cycle=.
+action list's keywords. From the action list above and using a prefix of
+*paravent* the *:cycle* function would be named =paravent-cycle=.
 
 *** How they work
 
@@ -132,15 +132,15 @@ I wanted something that would work, be easily extensible and enable
 me to have the same functionality of a unified folding interface.
 =Action-proxy= was born from that.
 
-The actual folding package became =Paravent=. It is all data, half
+The actual folding proxy package became =Paravent=. It is all data, half
 documentation and is less than 150 lines. It is simple. It does not
 fold anything. It lets the folding modes do that.
 
-=Action-proxy= is also about 150 lines with half of it being documentation.
-Counting only code, together, they are 10% the size of =Kirigami=.
-They also don't do as much. But I think they do enough and
-they could easily do more with a bit more data and some more
-modes to use.
+=Action-proxy= is also about 200 lines with almost half of it being
+documentation. Counting only code, together, they are 10% the size of
+=Kirigami=. They also don't do as much. But I think they do enough and
+they could easily do more with a bit more data and some more modes to
+use.
 
 *** A polyvalent solution
 

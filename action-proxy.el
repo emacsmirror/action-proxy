@@ -117,6 +117,8 @@ can then be assigned a prefix for use in the system.")
     ;; first action wins. Hopefully there is only one.
     (car actions)))
 
+;; Testing with Paravent-actions.
+;;
 ;; (defun action-proxy-test-find-action (&optional action)
 ;;   "Find an ACTION interactively for testing."
 ;;   (interactive)
@@ -125,12 +127,12 @@ can then be assigned a prefix for use in the system.")
 ;;                      (completing-read
 ;;                       "Action: "
 ;;                       (action-proxy-action-keywords action-list))))))
-;;     (message "Action found: %s" (action-proxy-find-action action action-proxy-actions))))
+;;     (message "Action found: %s" (action-proxy-find-action action paravent-actions))))
 
 ;; (defun action-proxy-test-matching-modes ()
 ;;   "Test matching modes interactively."
 ;;   (interactive)
-;;   (message "Matching modes %s" (action-proxy-matching-modes action-proxy-actions)))
+;;   (message "Matching modes %s" (action-proxy-matching-modes paravent-actions)))
 
 
 (defun action-proxy-make-keyword-functions (prefix action-list)
