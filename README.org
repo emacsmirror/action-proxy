@@ -49,6 +49,12 @@ example borrowed from the =Paravent= package.
        (:cycle . hs-cycle)))))
 #+end_src
 
+All functions given must be interactive. This should go without saying.
+They will be called with =call-interacively= in order to preserve their
+interactive behavior.  Some folding systems like Origami require that
+their functions be called interactively to behave well in an interactive
+manner.
+
 ** Action functions
 
 A set of action functions are created for each keyword and bound to a
@@ -141,6 +147,7 @@ documentation. Counting only code, together, they are 10% the size of
 =Kirigami=. They also don't do as much. But I think they do enough and
 they could easily do more with a bit more data and some more modes to
 use.
+
 
 *** A polyvalent solution
 

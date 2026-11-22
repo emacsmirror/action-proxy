@@ -182,12 +182,12 @@ ACTION-LIST is the variable that your action-list is kept in."
 
 Searches for any action in the ACTION-LIST which matches a mode
 in the current buffer's modes. Will call the first function if more than
-one action is found."
+one action is found. All functions must be interactive."
 
   (let* ((action (action-proxy-find-action action action-list))
          (function (cdar action)))
     (when function
-      (funcall function))))
+      (call-interactively function))))
 
 (defun action-proxy-make-keymap (prefix action-keybind-list)
   "Generate a keymap from ACTION-KEYBIND-LIST.
