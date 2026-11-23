@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/
-;; Version: 0.2
+;; Version: 0.3
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; separator: -
 ;;
@@ -217,9 +217,9 @@ ACTION-LIST is the variable that your action-list is kept in."
          (doc-string (format "A %s function to do action %s"
                              prefix action-keyword)))
     (defalias function-name
-      (lambda ()
-        (interactive)
-        (action-proxy-doit action-keyword action-list))
+      #'(lambda ()
+          (interactive)
+          (action-proxy-doit action-keyword action-list))
       doc-string) ))
 
 (defun action-proxy-doit (action action-list)
