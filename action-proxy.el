@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/
-;; Version: 0.3
+;; Version: 0.4
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; separator: -
 ;;
@@ -216,6 +216,7 @@ ACTION-LIST is the variable that your action-list is kept in."
   (let* ((function-name (action-proxy-make-function-name prefix action-keyword))
          (doc-string (format "A %s function to do action %s"
                              prefix action-keyword)))
+    (message "making function %s" function-name)
     (defalias function-name
       #'(lambda ()
           (interactive)
@@ -229,8 +230,7 @@ Searches for any action in the ACTION-LIST which matches a mode
 in the current buffer's modes. Will call the first function if more than
 one action is found. All functions must be interactive."
 
-  (let* ((action (action-proxy-find-action action action-list))
-         (function (cdar action)))
+  (let* ((function (action-proxy-find-action action action-list)))
     (when function
       (call-interactively function))))
 
