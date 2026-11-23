@@ -82,16 +82,18 @@ Here is the definition used by =Paravent=.
 
 #+begin_src elisp
 (defvar paravent-action-keybinds
-  '((:open-all . "O")
-    (:close-all . "C")
-    (:toggle . "t")
-    (:open . "o")
+  '((:open . "o")
+    (:close . "c")
     (:cycle . "TAB")
+    (:toggle . "t")
+    (:open-all . "O")
+    (:close-all . "C")
+    (:toggle-all . "T")
     (:open-recursively . "r")
-    (:close . "c"))
+    (:close-recursively . "R"))
 #+end_src
 
-Also borrowed from the `paravent' package is the only actual code
+Also borrowed from the =paravent= package is the only actual code
 required to generate the functions and the keymap.
 
 ** Building everything
@@ -107,6 +109,37 @@ keymap which is returned to the caller to be given a keymap prefix.
        (action-proxy-build "paravent"
                paravent-actions
                paravent-action-keybinds))
+#+end_src
+
+*** Making extra keymaps
+
+=Paravent= is the proof of concept for =Action-proxy= and it has some extra
+needs. There are some folding packages which have functionality beyond
+the basic 6 or 7 actions commonly found. Both =Outline-minor-mode= and
+=Origami= have quite a few extra functions, and =AucTeX= has a set of very
+unique actions that would also be nice to have. If the functonality isn't common
+to other modes, It should be at least easy to get to from the same place.
+
+=Paravent= uses the function =action-proxy-make-keymap= to create two extra keymaps
+from two extra action keybind lists. One keymap is for the extended functionality of
+=Origami= and =Outline-minor-mode= and another map for the =AucTeX= functionality.
+
+These two additional calls create the keymaps which are then assigned keys
+in the main =paravent-keymap=.
+
+#+begin_src elisp
+(setq parevent-extended-keymap
+      (action-proxy-make-keymap
+       "paravent"
+       paravent-secondary-action-keybinds))
+
+(setq parevent-auctex-keymap
+      (action-proxy-make-keymap
+       "paravent"
+       paravent-auctex-action-keybinds))
+
+(define-key paravent-keymap "e" 'paravent-extended-keymap)
+(define-key paravent-keymap "a" 'paravent-auctex-keymap)
 #+end_src
 
 *** Binding keys is all that is left.

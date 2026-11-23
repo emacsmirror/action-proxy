@@ -1,6 +1,51 @@
 ;;; action-proxy.el --- A proxy to homogenize actions in modes -*- lexical-binding: t; -*-
 
+;; Copyright (C) 2026  Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
+
+;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com> <erica@Abeille>
+;; Package-Requires: ((emacs "29.1"))
+;; Keywords: convenience
+;; URL: https://codeberg.org/ZeniesQis/
+;; Version: 0.2
+;; SPDX-License-Identifier: GPL-3.0-or-later
+;; separator: -
+;;
+
+;; This program is free software; you can redistribute it and/or
+;; modify it under the terms of the GNU General Public License as
+;; published by the Free Software Foundation, either version 3 of
+;; the License, or (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.
+;; If not, see <https://www.gnu.org/licenses/>.
+
 ;;; Commentary:
+
+;; Action proxy provides a way to map a single keybind to similar
+;; actions defined by different modes. The initial use was to
+;; create a single key to do folding actions no matter which folding
+;; minor mode you might be using. These modes are not used simultanously,
+;; but individually, in accordance with the type of file being edited.
+;;
+;; Action proxy maps actions to functions by modes. It generates functions
+;; and keymaps based on the action keywords.  These functions are simply
+;; a look up into the action list.
+
+;; These functions first look for modes in the current buffer for which
+;; the provided action-list has actions. It then searches for actions
+;; within that narrowed mode list. If more than one action is found
+;; there will be a message, but in any case the function for the first
+;; action found will will be called interactively.
+;;
+;; An comprehensive example of using Action-proxy is the package
+;; Paravent which creates a unified keymap interface to multiple folding
+;; minor modes. https://codeberg.org/ZeniesQis/paravent.git.
 
 ;;; Code:
 
