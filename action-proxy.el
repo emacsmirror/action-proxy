@@ -234,8 +234,8 @@ one action is found. All functions must be interactive."
     (when function
       (call-interactively function))))
 
-(defun action-proxy-make-keymap (prefix action-keybind-list)
-  "Generate a keymap from ACTION-KEYBIND-LIST.
+(defun action-proxy-make-keymap (prefix action-keybind-list sparse-keymap)
+  "Fill SPARSE-KEYMAP with entries from ACTION-KEYBIND-LIST.
 
 Each action keyword has a generated function named
 with PREFIX and action keyword.
@@ -249,17 +249,17 @@ This function generates a keymap to those functions."
              (action-proxy-make-function-name prefix
                                   (car action-keybind)))))
     flatten-list
-    (apply 'define-keymap)))
+    (apply 'define-keymap :keymap sparse-keymap)))
 
-(defun action-proxy-build (prefix action-list keymap-actions)
-  "Make the functions and keymap.
+(defun action-proxy-build (prefix action-list keymap-actions sparse-keymap)
+  "Make the functions and fill the SPARSE-KEYMAP.
 Action functions will created with names starting with PREFIX.
 Using a unique list of keywords from ACTION-LIST.
 The keymap will be built and returned using the
 actions and keybindings listed in KEYMAP-ACTIONS."
 
   (action-proxy-make-keyword-functions prefix action-list)
-  (action-proxy-make-keymap prefix keymap-actions))
+  (action-proxy-make-keymap prefix keymap-actions sparse-keymap))
 
 (provide 'action-proxy)
 ;;; action-proxy.el ends here
