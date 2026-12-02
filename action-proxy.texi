@@ -1,0 +1,299 @@
+\input texinfo    @c -*- texinfo -*-
+@c %**start of header
+@setfilename README.info
+@settitle 
+@documentencoding UTF-8
+@documentlanguage en
+@c %**end of header
+
+@dircategory Misc
+@direntry
+* (README).             .
+@end direntry
+
+@finalout
+@titlepage
+@title 
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top 
+@end ifnottex
+
+@menu
+* Action-Proxy::
+
+@detailmenu
+--- The Detailed Node Listing ---
+
+Action-Proxy
+
+* The same keybind for the same action::
+* Not just folding.: Not just folding. 
+* It's all simple data::
+* Action functions::
+* The keymap::
+* Building everything::
+* Epilogue::
+
+Action functions
+
+* Names::
+* How they work::
+
+Building everything
+
+* Making extra keymaps::
+* Binding keys is all that is left.: Binding keys is all that is left. 
+
+Epilogue
+
+* Motivation through annoyance::
+* A polyvalent solution::
+
+@end detailmenu
+@end menu
+
+@node Action-Proxy
+@chapter Action-Proxy
+
+An Action proxy for similar functionality across multiple modes using the
+same keybindings.
+
+@menu
+* The same keybind for the same action::
+* Not just folding.: Not just folding. 
+* It's all simple data::
+* Action functions::
+* The keymap::
+* Building everything::
+* Epilogue::
+@end menu
+
+@node The same keybind for the same action
+@section The same keybind for the same action
+
+Action-proxy is a thin interface layer for doing the same or similar
+actions in different modes@comma{} with the same keybindings.
+
+The prime example of this is code folding modes. Various modes work
+better than others depending upon the buffer content. If you like code
+folding you end up using different modes for different file types.
+
+Each folding mode has different keybindings.
+
+Of course @samp{Org} has it's own very nice interface to code folding. How
+would you you like it if @samp{TAB} cycled your folds no matter which folding
+mode you were using ? With Action-proxy it can be anything you want.
+
+@node Not just folding
+@section Not just folding.
+
+So my first example was unified folding it is a very obvious example.
+People need various folding modes for different types of buffers and
+there is never more than one active.
+
+The keybindings vary@comma{} meaning you have to remember where you are
+and which mode you are using. Action proxy can help alleviate those
+inconsistencies.
+
+@node It's all simple data
+@section It's all simple data
+
+Action-proxy takes a list of modes each of which contain a list of
+action keywords and a function to call for that action. Here is a short
+example borrowed from the @samp{Paravent} package.
+
+@lisp
+ (defvar paravent-actions
+   '((treesit-fold-mode
+      ((:open-all . treesit-fold-open-all)
+       (:close-all . treesit-fold-close-all)
+       (:toggle . treesit-fold-toggle)
+       (:open . treesit-fold-open)
+       (:open-recursively . treesit-fold-open-recursively)
+       (:close . treesit-fold-close)))
+     (hs-minor-mode
+      ((:open-all . hs-show-all)
+       (:close-all . hs-hide-all)
+       (:toggle . hs-toggle-hiding)
+       (:close-level . hs-hide-level)
+       (:open . hs-show-block)
+       (:close . hs-hide-block)
+       (:cycle . hs-cycle)))))
+@end lisp
+
+All functions given must be interactive. They will be called with
+@samp{call-interacively} in order to preserve their interactive behavior. Some
+folding systems like Origami require that their functions be called
+interactively to behave well in an interactive manner.
+
+@node Action functions
+@section Action functions
+
+A set of action functions are generated for each keyword and bound to a
+keymap So that all of the same actions for the modes defined can call
+and use the proper function for the modes in the current buffer.
+
+@menu
+* Names::
+* How they work::
+@end menu
+
+@node Names
+@subsection Names
+
+The functions are given meaningful names using the given prefix and the
+action list's keywords. From the action list above and using a prefix of
+@strong{paravent} the @strong{:cycle} function would be named @samp{paravent-cycle}.
+
+@node How they work
+@subsection How they work
+
+When one of the functions is called@comma{} it will first find any active modes
+that correspond to it's list of modes. Within that subset of modes it
+will then search for a matching action. If an action is found the
+function is called. If more than one action is found@comma{} a message is
+given@comma{} and the the first action in the list is called.
+
+@node The keymap
+@section The keymap
+
+A keymap is also generated from a list of actions with their keybinding.
+Here is the definition used by @samp{Paravent}.
+
+@lisp
+(defvar paravent-action-keybinds
+  '((:open . "o")
+    (:close . "c")
+    (:cycle . "TAB")
+    (:toggle . "t")
+    (:open-all . "O")
+    (:close-all . "C")
+    (:toggle-all . "T")
+    (:open-recursively . "r")
+    (:close-recursively . "R"))
+@end lisp
+
+Also borrowed from the @samp{paravent} package is the only actual code
+required to generate the functions and the keymap.
+
+@node Building everything
+@section Building everything
+
+Everything doesn't consist of that much. A few functions and a keymap is
+all we are making here.
+
+The function @samp{action-proxy-build} generates the lookup functions and the
+keymap which is returned to the caller to be given a keymap prefix.
+
+@lisp
+(setq paravent-keymap
+       (action-proxy-build "paravent"
+               paravent-actions
+               paravent-action-keybinds))
+@end lisp
+
+@menu
+* Making extra keymaps::
+* Binding keys is all that is left.: Binding keys is all that is left. 
+@end menu
+
+@node Making extra keymaps
+@subsection Making extra keymaps
+
+@samp{Paravent} is the proof of concept for @samp{Action-proxy} and it has some extra
+needs. There are some folding packages which have functionality beyond
+the basic 6 or 7 actions commonly found. Both @samp{Outline-minor-mode} and
+@samp{Origami} have quite a few extra functions@comma{} and @samp{AucTeX} has a set of very
+unique actions that would also be nice to have. If the functonality isn't common
+to other modes@comma{} It should be at least easy to get to from the same place.
+
+@samp{Paravent} uses the function @samp{action-proxy-make-keymap} to create two extra
+keymaps from two extra action keybind lists. One keymap is for the
+extended functionality of @samp{Origami} and @samp{Outline-minor-mode} and another map
+for the @samp{AucTeX} functionality.
+
+These two additional calls create the keymaps which are then assigned keys
+in the main @samp{paravent-keymap}.
+
+@lisp
+(setq parevent-extended-keymap
+      (action-proxy-make-keymap
+       "paravent"
+       paravent-secondary-action-keybinds))
+
+(setq parevent-auctex-keymap
+      (action-proxy-make-keymap
+       "paravent"
+       paravent-auctex-action-keybinds))
+
+(define-key paravent-keymap "e" 'paravent-extended-keymap)
+(define-key paravent-keymap "a" 'paravent-auctex-keymap)
+@end lisp
+
+@node Binding keys is all that is left
+@subsection Binding keys is all that is left.
+
+The keymap provided makes it easy to just put all the keybinds under a
+prefix key somewhere. The functions can also be individually bound
+however you like of course.
+
+Here's an example from @samp{Paravent} again. These will work to put the entire
+keypap under @samp{C-z} or in the case of @samp{Evil} under the @samp{z} key.
+
+@lisp
+(global-set-key (kbd "C-z") 'paravent-keymap)
+
+(define-key evil-normal-state-map "z" 'paravent-keymap)
+@end lisp
+
+@node Epilogue
+@section Epilogue
+
+@menu
+* Motivation through annoyance::
+* A polyvalent solution::
+@end menu
+
+@node Motivation through annoyance
+@subsection Motivation through annoyance
+
+My initial motivation for this was my attempt at using @samp{Kirigami}. I had a
+problem with extending it@comma{} the prescribed method didn't work. When
+digging into it I realized it was not a a codebase that I wanted to work
+with nor keep in my configuration.
+
+I wanted something that would work@comma{} be easily extensible and enable
+me to have the same functionality of a unified folding interface.
+@samp{Action-proxy} was born from that.
+
+The actual folding proxy package became @samp{Paravent}. It is around 250 lines
+of data and a few function calls. It is simple. It does not fold
+anything. It lets the folding modes do that.
+
+@samp{Action-proxy} is also about 200 lines of code. Counting only code@comma{}
+together they are 25% the size of @samp{Kirigami}. They also don't do as much.
+But I think they do enough@comma{} they do what I thought Kirigami did@comma{} and they
+could easily do more with a bit more data and some more modes to use.
+
+@node A polyvalent solution
+@subsection A polyvalent solution
+
+@samp{Action-proxy} has turned out to be a very simple and flexible system
+that could find uses in other contexts. Another way to homogonize
+our keymaps and bindings can't hurt. Especially when it's something
+as simple as this.
+
+Initially I wanted to have a single unified interface to code folding.
+I am starting to imagine there are other places this unification of
+keybindings across different modes could be nice to have.
+
+@samp{Action-proxy} was fun to write and it's easy to grok and use. I hope that
+people will find many uses for it.
+
+@bye

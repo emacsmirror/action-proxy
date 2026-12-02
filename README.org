@@ -21,9 +21,12 @@ mode you were using ? With Action-proxy it can be anything you want.
 ** Not just folding.
 
 So my first example was unified folding it is a very obvious example.
-Luckily lots modes follow the same conventions for many keybindings.
-But sometimes they just can't or dont. Action proxy can help
-alleviate those inconsistencies.
+People need various folding modes for different types of buffers and
+there is never more than one active.
+
+The keybindings vary, meaning you have to remember where you are
+and which mode you are using. Action proxy can help alleviate those
+inconsistencies.
 
 ** It's all simple data
 
@@ -44,20 +47,20 @@ example borrowed from the =Paravent= package.
       ((:open-all . hs-show-all)
        (:close-all . hs-hide-all)
        (:toggle . hs-toggle-hiding)
+       (:close-level . hs-hide-level)
        (:open . hs-show-block)
        (:close . hs-hide-block)
        (:cycle . hs-cycle)))))
 #+end_src
 
-All functions given must be interactive. This should go without saying.
-They will be called with =call-interacively= in order to preserve their
-interactive behavior.  Some folding systems like Origami require that
-their functions be called interactively to behave well in an interactive
-manner.
+All functions given must be interactive. They will be called with
+=call-interacively= in order to preserve their interactive behavior. Some
+folding systems like Origami require that their functions be called
+interactively to behave well in an interactive manner.
 
 ** Action functions
 
-A set of action functions are created for each keyword and bound to a
+A set of action functions are generated for each keyword and bound to a
 keymap So that all of the same actions for the modes defined can call
 and use the proper function for the modes in the current buffer.
 
@@ -77,7 +80,7 @@ given, and the the first action in the list is called.
 
 ** The keymap
 
-A keymap is also generated from a list of cons with their keybinding.
+A keymap is also generated from a list of actions with their keybinding.
 Here is the definition used by =Paravent=.
 
 #+begin_src elisp
@@ -120,9 +123,10 @@ the basic 6 or 7 actions commonly found. Both =Outline-minor-mode= and
 unique actions that would also be nice to have. If the functonality isn't common
 to other modes, It should be at least easy to get to from the same place.
 
-=Paravent= uses the function =action-proxy-make-keymap= to create two extra keymaps
-from two extra action keybind lists. One keymap is for the extended functionality of
-=Origami= and =Outline-minor-mode= and another map for the =AucTeX= functionality.
+=Paravent= uses the function =action-proxy-make-keymap= to create two extra
+keymaps from two extra action keybind lists. One keymap is for the
+extended functionality of =Origami= and =Outline-minor-mode= and another map
+for the =AucTeX= functionality.
 
 These two additional calls create the keymaps which are then assigned keys
 in the main =paravent-keymap=.
@@ -161,26 +165,23 @@ keypap under =C-z= or in the case of =Evil= under the =z= key.
 
 *** Motivation through annoyance
 
-My initial motivation for this was my attempt at using =Kirigami=.  I had a
-problem with extending it. When digging into it I realized it was not a
-good design and that extending it wasn't as easy as implied. I also
-recognized that I had no desire what so ever to work on that code
-or to keep it in my configuration.
+My initial motivation for this was my attempt at using =Kirigami=. I had a
+problem with extending it, the prescribed method didn't work. When
+digging into it I realized it was not a a codebase that I wanted to work
+with nor keep in my configuration.
 
 I wanted something that would work, be easily extensible and enable
 me to have the same functionality of a unified folding interface.
 =Action-proxy= was born from that.
 
-The actual folding proxy package became =Paravent=. It is all data, half
-documentation and is less than 150 lines. It is simple. It does not
-fold anything. It lets the folding modes do that.
+The actual folding proxy package became =Paravent=. It is around 250 lines
+of data and a few function calls. It is simple. It does not fold
+anything. It lets the folding modes do that.
 
-=Action-proxy= is also about 200 lines with almost half of it being
-documentation. Counting only code, together, they are 10% the size of
-=Kirigami=. They also don't do as much. But I think they do enough and
-they could easily do more with a bit more data and some more modes to
-use.
-
+=Action-proxy= is also about 200 lines of code. Counting only code,
+together they are 25% the size of =Kirigami=. They also don't do as much.
+But I think they do enough, they do what I thought Kirigami did, and they
+could easily do more with a bit more data and some more modes to use.
 
 *** A polyvalent solution
 
@@ -193,5 +194,5 @@ Initially I wanted to have a single unified interface to code folding.
 I am starting to imagine there are other places this unification of
 keybindings across different modes could be nice to have.
 
-=Action-proxy= was fun to write and it's easy to use. I hope that people
-will find many uses for it.
+=Action-proxy= was fun to write and it's easy to grok and use. I hope that
+people will find many uses for it.
