@@ -1,0 +1,3 @@
+(action-proxy
+ :fetcher codeberg
+ :repo "ZeniesQis/action-proxy.git")
